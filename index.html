@@ -94,7 +94,27 @@
       <button type="button" onclick="reset()">重置輸入</button>
     </div>
   </form>
-  <div id="result" style="margin-top: 20px;"></div>
+  <div id="result" style="margin-top: 20px;">
+    <h1>貸款金額:10000000 總利息支出:458650 總金額:1458650</h1>
+  </div>
+
+  <table id="resultTable">
+    <thead>
+      <tr>
+        <th>期別</th>
+        <th>攤還本金</th>
+        <th>攤還利息</th>
+        <th>月付金</th>
+        <th>貸款餘額</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+    </tbody>
+  </table>
+
+  </div>
 
 
   <script>
@@ -102,8 +122,10 @@
     const rateEl = document.querySelector("#rate");
     const timeEl = document.querySelector("#time");
     const calcEl = document.querySelector("#calc");
+    const resultEl = document.querySelector("#result");
+    const resultTableEl = document.querySelector("#resultTable tbody");
 
-    console.log(principalEl, rateEl, timeEl, calcEl);
+    console.log(principalEl, rateEl, timeEl, resultTableEl);
 
     function reset() {
       principalEl.innerHTML = "";
@@ -121,6 +143,7 @@
       let month_rate = rate / 12 / 100;
       // 1. 計算每個月應還本金
       let month_pay = Math.round(principal / months);
+      let tempHtml = "";
 
       for (let i = 0; i < months; i++) {
         // 計算每個月利息
@@ -128,11 +151,21 @@
         // 本金減去每個月應還本金
         principal -= month_pay;
         // 每月應還(本金+利息),剩餘貸款
+        // resultEl.innerHTML = "";
+
+        tempHtml += "<tr>";
         if (i == months - 1) {
-          console.log(i + 1, month_pay, interest, month_pay + interest, principal, 0);
+          tempHtml += `<td>${i + 1}</td><td>${month_pay}</td><td>${interest}</td><td>${month_pay + interest + principal}</td><td>${0}</td>`
+          // tempHtml = `${i + 1} - ${month_pay} - ${interest} - ${month_pay + interest + principal}, 0`
+          // console.log(i + 1, month_pay, interest, month_pay + interest, principal, 0);
         } else {
-          console.log(i + 1, month_pay, interest, month_pay + interest, principal);
+          tempHtml += `<td>${i + 1}</td><td>${month_pay}</td><td>${interest}</td><td>${month_pay + interest}</td><td>${principal}</td>`
+          // tempHtml = `${i + 1} - ${month_pay} - ${interest} - ${month_pay + interest, principal}`
+          // console.log(i + 1, month_pay, interest, month_pay + interest, principal);
+
+          tempHtml += "</tr>";
         }
+        resultTableEl.innerHTML += tempHtml;
       }
       // console.log(principal, rate, time, months, month_rate, month_pay);
     });
