@@ -73,6 +73,34 @@
     thead {
       background-color: #f2f2f2;
     }
+
+    #result {
+      background-color: rgb(255, 255, 255);
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    #tableContainer {
+      max-height: 400px;
+      overflow-y: auto;
+      border: 1px solid black;
+      width: 60%;
+      margin: 0 auto;
+
+    }
+
+    @media screen and (max-width: 1024px) {
+      #tableContainer {
+        width: 80%;
+      }
+    }
+
+    @media screen and (max-width: 600px) {
+      #tableContainer {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 
@@ -81,39 +109,39 @@
 
   <form action="">
     <label for="principal">本金 (元):</label>
-    <input type="number" id="principal" name="principal" value="1000000" required>
+    <input type="number" id="principal" name="principal" placeholder="1000000" required>
     <br>
     <label for="rate">年利率 (%):</label>
-    <input type="number" id="rate" name="rate" step="0.01" value="2.5" required>
+    <input type="number" id="rate" name="rate" step="0.01" placeholder="2.5" required>
     <br>
     <label for="time">貸款期限 (年):</label>
-    <input type="number" id="time" name="time" value="20" required>
+    <input type="number" id="time" name="time" placeholder="20" required>
     <br>
     <div class="buttons">
       <button type="button" id="calc">計算利息</button>
-      <button type="button" onclick="reset()">重置輸入</button>
+      <button type="button" onclick="reset_input()">重置輸入</button>
     </div>
   </form>
-  <div id="result" style="margin-top: 20px;">
+  <div id="result" style="margin-top: 20px;" hidden>
     <h1>貸款金額:10000000 總利息支出:458650 總金額:1458650</h1>
   </div>
 
-  <table id="resultTable">
-    <thead>
-      <tr>
-        <th>期別</th>
-        <th>攤還本金</th>
-        <th>攤還利息</th>
-        <th>月付金</th>
-        <th>貸款餘額</th>
-      </tr>
-    </thead>
+  <div id="tableContainer">
+    <table id="resultTable" hidden>
+      <thead>
+        <tr>
+          <th>期別</th>
+          <th>攤還本金</th>
+          <th>攤還利息</th>
+          <th>月付金</th>
+          <th>貸款餘額</th>
+        </tr>
+      </thead>
 
-    <tbody>
+      <tbody>
 
-    </tbody>
-  </table>
-
+      </tbody>
+    </table>
   </div>
 
 
@@ -127,10 +155,12 @@
 
     console.log(principalEl, rateEl, timeEl, resultTableEl);
 
-    function reset() {
-      principalEl.innerHTML = "";
-      rateEl.innerHTML = "";
-      timeEl.innerHTML = "";
+    function reset_input() {
+      principalEl.value = "";
+      rateEl.value = "";
+      timeEl.value = "";
+      resultEl.innerHTML = "";
+      resultTableEl.innerHTML = "";
     }
 
     calcEl.addEventListener("click", () => {
@@ -145,9 +175,11 @@
       let month_pay = Math.round(principal / months);
       let tempHtml = "";
 
+      let total_interest = 0;
       for (let i = 0; i < months; i++) {
         // 計算每個月利息
         let interest = Math.round(principal * month_rate);
+        total_interest += interest;
         // 本金減去每個月應還本金
         principal -= month_pay;
         // 每月應還(本金+利息),剩餘貸款
@@ -155,18 +187,23 @@
 
         tempHtml += "<tr>";
         if (i == months - 1) {
-          tempHtml += `<td>${i + 1}</td><td>${month_pay}</td><td>${interest}</td><td>${month_pay + interest + principal}</td><td>${0}</td>`
+          tempHtml += `<td>${i + 1}</td><td>${month_pay}</td><td>${interest}</td><td>${month_pay + interest + principal}</td><td>${0}</td>`;
           // tempHtml = `${i + 1} - ${month_pay} - ${interest} - ${month_pay + interest + principal}, 0`
           // console.log(i + 1, month_pay, interest, month_pay + interest, principal, 0);
         } else {
-          tempHtml += `<td>${i + 1}</td><td>${month_pay}</td><td>${interest}</td><td>${month_pay + interest}</td><td>${principal}</td>`
+          tempHtml += `<td>${i + 1}</td><td>${month_pay}</td><td>${interest}</td><td>${month_pay + interest}</td><td>${principal}</td>`;
           // tempHtml = `${i + 1} - ${month_pay} - ${interest} - ${month_pay + interest, principal}`
           // console.log(i + 1, month_pay, interest, month_pay + interest, principal);
-
-          tempHtml += "</tr>";
         }
-        resultTableEl.innerHTML += tempHtml;
+        tempHtml += "</tr>";
       }
+
+      console.log(tempHtml);
+      document.querySelector("#resultTable").hidden = false;
+      resultEl.hidden = false;
+
+      resultTableEl.innerHTML = tempHtml;
+      resultEl.innerHTML = `<h3>貸款金額:${principalEl.value} 總利息支出:${total_interest} 總金額:${Number(principalEl.value) + total_interest}</h3>`;
       // console.log(principal, rate, time, months, month_rate, month_pay);
     });
   </script>
